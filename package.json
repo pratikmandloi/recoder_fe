@@ -1,0 +1,20 @@
+{
+  "name": "meeting-recorder-platform",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,scheduler,worker,web -c blue,magenta,green,cyan \"npm run dev -w @mrp/api-server\" \"npm run dev -w @mrp/scheduler\" \"npm run dev -w @mrp/recorder-worker\" \"npm run dev -w @mrp/admin-web\"",
+    "build": "npm run build --workspaces --if-present",
+    "seed": "npm run seed -w @mrp/api-server",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.8.2"
+  }
+}

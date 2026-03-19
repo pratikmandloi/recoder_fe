@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@mrp/shared-types": ["packages/shared-types/src"],
+      "@mrp/shared-utils": ["packages/shared-utils/src"],
+      "@mrp/config": ["packages/config/src"]
+    }
+  }
+}
