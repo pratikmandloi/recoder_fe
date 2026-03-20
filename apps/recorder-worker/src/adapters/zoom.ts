@@ -2,9 +2,11 @@ import { BaseAdapter, type AdapterContext } from "./base.js";
 import { sleep } from "@mrp/shared-utils";
 
 const getMonitorTimeoutSeconds = () => {
-  const raw = Number(process.env.MOCK_RECORDING_DURATION_SECONDS ?? "30");
-  if (Number.isNaN(raw) || raw <= 0) return 30;
-  return raw;
+  const raw = Number(process.env.MOCK_RECORDING_DURATION_SECONDS);
+  if (raw && !Number.isNaN(raw) && raw > 0) return raw;
+  // Default to 4 hours (14400 seconds) if not specified, allowing the 
+  // natural end detection ("Host ended", etc.) to stop the recording cleanly.
+  return 14400;
 };
 
 export class ZoomAdapter extends BaseAdapter {
@@ -14,6 +16,17 @@ export class ZoomAdapter extends BaseAdapter {
 
   private async clickJoinFromBrowserIfPresent(context: AdapterContext) {
     if (!context.page) return;
+
+    // Sometimes we need to click "Launch Meeting" first for the browser link to appear
+    const launchBtn = context.page.getByRole("button", { name: /launch meeting/i });
+    if (await launchBtn.count()) {
+      const visible = await launchBtn.first().isVisible().catch(() => false);
+      if (visible) {
+        await context.log('Zoom "Launch Meeting" button found, clicking it');
+        await launchBtn.first().click();
+        await context.page.waitForTimeout(1500);
+      }
+    }
 
     const joinFromBrowserLink = context.page.getByRole("link", {
       name: /join from (your )?browser/i,
@@ -38,9 +51,9 @@ export class ZoomAdapter extends BaseAdapter {
 
     if (await nameInput.count()) {
       const visible = await nameInput.isVisible().catch(() => false);
-      if (visible) {
+      if (visible && await nameInput.isEditable().catch(() => false)) {
         await context.log("Zoom name input detected, filling participant name");
-        await nameInput.fill(context.meeting.botDisplayName || "Meeting Recorder");
+        await nameInput.fill(context.meeting.botDisplayName || "Meeting Recorder", { timeout: 3000 }).catch(() => {});
       }
     }
 
@@ -53,9 +66,9 @@ export class ZoomAdapter extends BaseAdapter {
 
       if (await passcodeInput.count()) {
         const visible = await passcodeInput.isVisible().catch(() => false);
-        if (visible) {
+        if (visible && await passcodeInput.isEditable().catch(() => false)) {
           await context.log("Zoom passcode input detected, filling passcode");
-          await passcodeInput.fill(context.meeting.passcode);
+          await passcodeInput.fill(context.meeting.passcode, { timeout: 3000 }).catch(() => {});
         }
       }
     }
@@ -118,9 +131,9 @@ export class ZoomAdapter extends BaseAdapter {
     }
 
     if (
-      normalized.includes("captcha") ||
       normalized.includes("verify you are human") ||
-      normalized.includes("verification required")
+      normalized.includes("verification required") ||
+      normalized.includes("please verify you are human")
     ) {
       return "captcha";
     }
@@ -143,11 +156,13 @@ export class ZoomAdapter extends BaseAdapter {
       }
     }
 
+    const joinFormLocator = page
+      .locator('input[placeholder*="name" i], input[name="username"], input[id*="name" i]')
+      .first();
+
     const joinFormPresent =
-      (await page
-        .locator('input[placeholder*="name" i], input[name="username"], input[id*="name" i]')
-        .count()
-        .catch(() => 0)) > 0;
+      (await joinFormLocator.count().catch(() => 0)) > 0 &&
+      (await joinFormLocator.isVisible().catch(() => false));
 
     if (joinFormPresent) {
       return "join_form";
@@ -173,8 +188,15 @@ export class ZoomAdapter extends BaseAdapter {
   }
 
   override async join(context: AdapterContext): Promise<void> {
+    // Attempt to bypass the app launch prompt by using the /wc/join/ path directly
+    let targetUrl = context.meeting.joinUrl;
+    if (targetUrl.includes("/j/")) {
+      targetUrl = targetUrl.replace("/j/", "/wc/join/");
+    }
+
     await context.log("Zoom adapter joining standard browser flow", {
-      joinUrl: context.meeting.joinUrl,
+      originalUrl: context.meeting.joinUrl,
+      targetUrl,
     });
 
     if (!context.page) {
@@ -184,7 +206,7 @@ export class ZoomAdapter extends BaseAdapter {
 
     const page = context.page;
 
-    await page.goto(context.meeting.joinUrl, {
+    await page.goto(targetUrl, {
       waitUntil: "domcontentloaded",
       timeout: 30_000,
     });

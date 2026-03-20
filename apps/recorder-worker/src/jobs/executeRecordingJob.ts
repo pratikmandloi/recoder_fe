@@ -99,6 +99,12 @@ export const executeRecordingJob = async ({
     monitorDurationSeconds = monitorResult.durationSeconds;
 
     await adapter.leave(context).catch(() => {});
+
+    let videoPath: string | null = null;
+    if (!env.USE_MOCK_RECORDING) {
+      videoPath = await browserService.getRecordedVideoPath().catch(() => null);
+    }
+
     await browserService.close().catch(() => {});
 
     let artifact;
@@ -106,8 +112,6 @@ export const executeRecordingJob = async ({
     if (env.USE_MOCK_RECORDING) {
       artifact = await recordingService.stopFromMock(monitorDurationSeconds);
     } else {
-      const videoPath = await browserService.getRecordedVideoPath();
-
       if (!videoPath) {
         throw new Error("No browser video file was produced by Playwright.");
       }

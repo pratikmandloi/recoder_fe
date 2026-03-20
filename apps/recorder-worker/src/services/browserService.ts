@@ -31,7 +31,7 @@ export class BrowserService {
 
     this.context = await this.browser.newContext({
       viewport: { width: 1440, height: 900 },
-      permissions: ["microphone", "camera"],
+      permissions: [], // Intentionally excluding camera and microphone so they are disabled
       recordVideo: {
         dir: this.recordingDir,
         size: { width: 1440, height: 900 },
