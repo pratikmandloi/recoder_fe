@@ -27,6 +27,7 @@ export const apiEnvSchema = z.object({
   S3_BUCKET: z.string().min(1),
   S3_FORCE_PATH_STYLE: booleanFromEnv.default(true),
   STORAGE_AUTO_CREATE_BUCKET: booleanFromEnv.default(true),
+  USE_LOCAL_STORAGE: booleanFromEnv.default(false),
 });
 
 export const workerEnvSchema = apiEnvSchema.extend({

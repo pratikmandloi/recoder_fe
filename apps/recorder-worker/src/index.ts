@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { Worker } from "bullmq";
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import { JOB_QUEUE_NAME, getWorkerEnv } from "@mrp/config";
 import { executeRecordingJob } from "./jobs/executeRecordingJob.js";
 
@@ -10,7 +10,7 @@ const connection = new Redis(env.REDIS_URL, { maxRetriesPerRequest: null });
 const worker = new Worker(
   JOB_QUEUE_NAME,
   async (job) => executeRecordingJob(job.data as { recordingJobId: string; meetingId: string }),
-  { connection, concurrency: 2 },
+  { connection: connection as any, concurrency: 2 },
 );
 
 worker.on("completed", (job) => {

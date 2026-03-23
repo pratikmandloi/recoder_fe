@@ -8,6 +8,8 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { env } from "../config/env.js";
 import { logger } from "./logger.js";
+import fs from "node:fs/promises";
+import path from "node:path";
 
 export const s3 = new S3Client({
   region: env.S3_REGION,
@@ -20,6 +22,10 @@ export const s3 = new S3Client({
 });
 
 export const ensureBucket = async () => {
+  if (env.USE_LOCAL_STORAGE) {
+     await fs.mkdir(path.join(process.cwd(), "uploads"), { recursive: true }).catch(() => {});
+     return;
+  }
   if (!env.STORAGE_AUTO_CREATE_BUCKET) return;
   try {
     await s3.send(new HeadBucketCommand({ Bucket: env.S3_BUCKET }));
@@ -30,6 +36,13 @@ export const ensureBucket = async () => {
 };
 
 export const uploadArtifact = async (key: string, body: Buffer | string, contentType = "text/plain") => {
+  if (env.USE_LOCAL_STORAGE) {
+     const fullPath = path.join(process.cwd(), "uploads", key);
+     await fs.mkdir(path.dirname(fullPath), { recursive: true }).catch(() => {});
+     await fs.writeFile(fullPath, body);
+     return key;
+  }
+
   await s3.send(
     new PutObjectCommand({
       Bucket: env.S3_BUCKET,
@@ -42,6 +55,10 @@ export const uploadArtifact = async (key: string, body: Buffer | string, content
 };
 
 export const createSignedDownloadUrl = async (key: string) => {
+  if (env.USE_LOCAL_STORAGE) {
+     return `${env.API_BASE_URL}/uploads/${key}`;
+  }
+
   return getSignedUrl(
     s3,
     new GetObjectCommand({

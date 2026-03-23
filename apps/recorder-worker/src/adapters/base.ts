@@ -11,6 +11,7 @@ export interface AdapterContext {
   botDisplayName?: string;
   passcode?: string;
   notes?: string;
+  expectedEnd: string;
 };
   jobId: string;
   log: (message: string, metadata?: Record<string, unknown>) => Promise<void>;

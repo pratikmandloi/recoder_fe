@@ -28,4 +28,8 @@ app.use("/recordings", recordingRoutes);
 app.use("/logs", logRoutes);
 app.use("/workers", workerRoutes);
 
+import path from "node:path";
+
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+
 app.use(errorHandler);

@@ -80,6 +80,10 @@ export const executeRecordingJob = async ({
 
     const artifactPath = await recordingService.start(recordingJobId, meeting.title);
 
+    if (!env.USE_MOCK_RECORDING) {
+      await browserService.startPageRecording(artifactPath);
+    }
+
     await log("Recording started", {
       artifactPath,
       mockMode: env.USE_MOCK_RECORDING,
@@ -102,6 +106,7 @@ export const executeRecordingJob = async ({
 
     let videoPath: string | null = null;
     if (!env.USE_MOCK_RECORDING) {
+      await browserService.stopPageRecording();
       videoPath = await browserService.getRecordedVideoPath().catch(() => null);
     }
 
@@ -126,7 +131,7 @@ export const executeRecordingJob = async ({
       uploadStatus: "uploading",
     });
 
-    const extension = artifact.contentType === "video/webm" ? "webm" : "txt";
+    const extension = artifact.contentType === "video/mp4" ? "mp4" : "txt";
     const storageKey = `recordings/${meeting.platform}/${recordingJobId}/${Date.now()}-artifact.${extension}`;
 
     await uploadArtifact({
@@ -134,13 +139,13 @@ export const executeRecordingJob = async ({
       meetingId,
       storageKey,
       body:
-        artifact.contentType === "video/webm"
+        artifact.contentType === "video/mp4"
           ? artifact.body.toString("base64")
           : artifact.body.toString("utf8"),
       fileSize: artifact.fileSize,
       duration: artifact.durationSeconds,
       contentType: artifact.contentType,
-      encoding: artifact.contentType === "video/webm" ? "base64" : "utf8",
+      encoding: artifact.contentType === "video/mp4" ? "base64" : "utf8",
     });
 
     await updateJobStatus(recordingJobId, "completed", {

@@ -7,7 +7,7 @@ export const signAuthToken = (email: string, role: string) =>
   jwt.sign({ email, role }, env.JWT_SECRET, { expiresIn: "7d" });
 
 export const authenticateUser = async (email: string, password: string) => {
-  const user = await UserModel.findOne({ email }).lean();
+  const user = (await UserModel.findOne({ email }).lean()) as any;
   if (!user) return null;
   const isValid = await bcrypt.compare(password, user.passwordHash);
   if (!isValid) return null;

@@ -35,7 +35,7 @@ export class RecordingService {
 
     this.artifactPath = path.join(
       env.TEMP_RECORDING_DIR,
-      `${jobId}-${randomUUID()}.webm`,
+      `${jobId}-${randomUUID()}.mp4`,
     );
 
     return this.artifactPath;
@@ -95,7 +95,7 @@ export class RecordingService {
       body,
       fileSize: body.byteLength,
       durationSeconds: finalDurationSeconds,
-      contentType: "video/webm",
+      contentType: "video/mp4",
     };
   }
 }

@@ -272,6 +272,7 @@ export class ZoomAdapter extends BaseAdapter {
 
     const page = context.page;
     const deadline = Date.now() + monitorTimeoutSeconds * 1000;
+    const expectedEndMs = new Date(context.meeting.expectedEnd).getTime();
 
     while (Date.now() < deadline) {
       const text = await page.locator("body").innerText().catch(() => "");
@@ -289,6 +290,17 @@ export class ZoomAdapter extends BaseAdapter {
         );
 
         await context.log("Zoom meeting end detected", { durationSeconds });
+
+        return { ended: true, durationSeconds };
+      }
+
+      if (Date.now() >= expectedEndMs) {
+        const durationSeconds = Math.max(
+          1,
+          Math.round((Date.now() - startedAt) / 1000),
+        );
+
+        await context.log("Scheduled expectedEnd time reached", { durationSeconds });
 
         return { ended: true, durationSeconds };
       }

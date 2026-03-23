@@ -53,6 +53,15 @@ export class GoogleMeetAdapter extends BaseAdapter {
          await gotItBtn.click({ timeout: 1000 }).catch(() => {});
       }
     }
+
+    // Dismiss "Continue without microphone and camera" prompt
+    const continueWithoutMicBtn = page.locator('button:has-text("Continue without microphone and camera"), span:has-text("Continue without microphone and camera")').first();
+    if (await continueWithoutMicBtn.count()) {
+      if (await continueWithoutMicBtn.isVisible().catch(()=>false)) {
+         await context.log("Clicking 'Continue without microphone and camera' prompt");
+         await continueWithoutMicBtn.click({ timeout: 1000 }).catch(() => {});
+      }
+    }
   }
 
   private async getState(
@@ -137,6 +146,7 @@ export class GoogleMeetAdapter extends BaseAdapter {
     await this.fillNameAndJoinIfPresent(context);
 
     for (let attempt = 1; attempt <= 15; attempt += 1) {
+      await this.clickGotItPrompts(context);
       const state = await this.getState(context);
 
       await context.log("Google Meet join state detected", {
@@ -181,6 +191,7 @@ export class GoogleMeetAdapter extends BaseAdapter {
 
     const page = context.page;
     const deadline = Date.now() + monitorTimeoutSeconds * 1000;
+    const expectedEndMs = new Date(context.meeting.expectedEnd).getTime();
 
     while (Date.now() < deadline) {
       const text = await page.locator("body").innerText().catch(() => "");
@@ -201,6 +212,25 @@ export class GoogleMeetAdapter extends BaseAdapter {
 
         return { ended: true, durationSeconds };
       }
+
+      if (Date.now() >= expectedEndMs) {
+        const durationSeconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+        await context.log("Scheduled expectedEnd time reached", { durationSeconds });
+        return { ended: true, durationSeconds };
+      }
+
+      try {
+        const peopleBtn = page.locator('button:has([aria-label*="people" i]), button:has([aria-label*="everyone" i])').first();
+        if (await peopleBtn.count() && await peopleBtn.isVisible()) {
+           const innerText = await peopleBtn.innerText();
+           const match = innerText.match(/(\d+)/);
+           if (match && parseInt(match[1]) === 1) {
+             const durationSeconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+             await context.log("Bot is the last person in Google Meet, leaving", { durationSeconds });
+             return { ended: true, durationSeconds };
+           }
+        }
+      } catch (err) {}
 
       await page.waitForTimeout(3000);
     }
