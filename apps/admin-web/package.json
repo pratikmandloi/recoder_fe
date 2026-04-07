@@ -9,6 +9,9 @@
   },
   "dependencies": {
     "@mrp/shared-utils": "*",
+    "@ui5/webcomponents": "^2.20.2",
+    "@ui5/webcomponents-fiori": "^2.20.2",
+    "@ui5/webcomponents-react": "^2.20.1",
     "next": "^15.2.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

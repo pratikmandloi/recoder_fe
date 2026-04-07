@@ -5,13 +5,17 @@ export function middleware(request: NextRequest) {
   const token = request.cookies.get("mrp_token")?.value;
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/login") || pathname.startsWith("/_next")) {
+  if (
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/forgotPassword") ||
+    pathname.startsWith("/_next")
+  ) {
     return NextResponse.next();
   }
 
-  if (!token) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
+  // if (!token) {
+  //   return NextResponse.redirect(new URL("/login", request.url));
+  // }
 
   return NextResponse.next();
 }

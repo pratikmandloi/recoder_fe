@@ -1,5 +1,4 @@
 import { ReactNode } from "react";
-import { Nav } from "./Nav";
 
 export const PageShell = ({
   title,
@@ -15,7 +14,6 @@ export const PageShell = ({
       <h1 className="text-3xl font-semibold text-slate-900">{title}</h1>
       <p className="mt-2 text-sm text-slate-600">{subtitle}</p>
     </div>
-    <Nav />
     {children}
   </main>
 );

@@ -3,9 +3,56 @@
 @tailwind utilities;
 
 :root {
+  --primary: #1d4ed8;
+  --secondary: #f8fafc;
+  --accent: #6366f1;
+  --neutral: #64748b;
+  --border-color: #e2e8f0;
+  --background: #f1f5f9;
   color-scheme: light;
 }
 
 body {
-  @apply bg-slate-50 text-slate-900;
+  @apply bg-background text-slate-900 font-sans;
+}
+
+.sap-header-search::part(root) {
+  width: 100%;
+}
+
+.sap-header-search::part(content) {
+  height: 36px;
+  border-radius: 18px;
+  background: #eef1f4;
+  border: 0;
+  border-bottom: 1.5px solid #8b97a7;
+  box-shadow: none;
+}
+
+.sap-header-search::part(input) {
+  font-size: 15px;
+  font-style: italic;
+  color: #526274;
+  padding-left: 10px;
+}
+
+.sap-header-search::part(icon) {
+  color: #111827;
+}
+
+.sap-header-icon-btn:focus {
+  outline: none;
+}
+
+.sap-header-avatar {
+  --ui5-avatar-color-scheme: Accent6;
+}
+
+.sap-header-avatar::part(root) {
+  width: 32px;
+  height: 32px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #004b9b;
+  color: #ffffff;
 }
