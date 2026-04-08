@@ -14,8 +14,6 @@ export const metadata: Metadata = {
   description: "Admin dashboard for browser-based meeting recording workers",
 };
 
-import AppHeader from "../components/AppHeader";
-
 export default function RootLayout({
   children,
 }: {
@@ -26,7 +24,6 @@ export default function RootLayout({
       <body className="antialiased">
         <ThemeProvider>
           <div className="flex min-h-screen flex-col">
-            <AppHeader />
             <div className="flex-1"> {children}</div>
           </div>
         </ThemeProvider>
