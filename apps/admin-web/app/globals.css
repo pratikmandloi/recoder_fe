@@ -56,3 +56,36 @@ body {
   background: #004b9b;
   color: #ffffff;
 }
+
+
+/* Adjust popover size */
+.profile-popover::part(content) {
+  width: 150px !important;
+  padding: 6px !important;
+  border-radius: 6px !important;
+}
+
+/* Cleanup list item padding (normal) */
+.profile-popover ui5-li-standard::part(native-li) {
+  padding: 8px 12px !important;
+  font-size: 14px !important;
+}
+
+/* Responsive: make everything smaller on mobile */
+@media (max-width: 480px) {
+  .profile-popover::part(content) {
+    width: 120px !important;
+    padding: 4px !important;
+  }
+
+  .profile-popover ui5-li-standard::part(native-li) {
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+}
+
+.profile-popover::part(content) *:focus,
+.profile-popover::part(content) *:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}

@@ -1,9 +1,18 @@
 "use client";
 
-import { Avatar, Button, Icon, Input } from "@ui5/webcomponents-react";
+import {
+  Avatar,
+  Button,
+  Icon,
+  Input,
+  ResponsivePopover,
+  List,
+  ListItemStandard,
+} from "@ui5/webcomponents-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import { ConfirmDialog } from "./common/ConfirmDialog";
 
 import "@ui5/webcomponents-icons/dist/menu2.js";
 import "@ui5/webcomponents-icons/dist/navigation-left-arrow.js";
@@ -12,6 +21,8 @@ import "@ui5/webcomponents-icons/dist/bell.js";
 import "@ui5/webcomponents-icons/dist/question-mark.js";
 import "@ui5/webcomponents-icons/dist/overflow.js";
 import "@ui5/webcomponents-icons/dist/slim-arrow-down.js";
+import "@ui5/webcomponents-icons/dist/log.js";
+import "@ui5/webcomponents-icons/dist/employee.js";
 
 type NavItem = {
   label: string;
@@ -29,6 +40,23 @@ const navItems: NavItem[] = [
 export default function AppHeader() {
   const pathname = usePathname();
   const [search, setSearch] = useState("");
+
+  const [isPopoverOpen, setPopoverOpen] = useState(false);
+  const avatarRef = useRef<any>(null);
+  const [isReady, setIsReady] = useState(false);
+  const [isLogoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
+
+  const handleLogoutClick = () => {
+    setPopoverOpen(false);
+    setLogoutConfirmOpen(true);
+  };
+
+  const handleConfirmLogout = () => {
+    window.location.href = "/login";
+  };
+  useEffect(() => {
+    setIsReady(true);
+  }, []);
 
   if (pathname === "/login" || pathname === "/forgotPassword") return null;
 
@@ -67,13 +95,50 @@ export default function AppHeader() {
               <IconButton icon="bell" label="Notifications" />
             </div>
 
-            <div className="ml-1 sm:ml-2">
-              <Avatar size="XS" shape="Circle" className="sap-header-avatar">
-                MFC
-              </Avatar>
+            <div
+              className="ml-1 sm:ml-2 cursor-pointer"
+              ref={avatarRef}
+              onClick={() => setPopoverOpen(true)}
+            >
+              <Avatar
+                size="XS"
+                shape="Circle"
+                className="sap-header-avatar"
+              ></Avatar>
             </div>
           </div>
         </div>
+        {isReady && avatarRef.current && (
+          <ResponsivePopover
+            opener={avatarRef.current}
+            open={isPopoverOpen}
+            onClose={() => setPopoverOpen(false)}
+            className="profile-popover"
+          >
+            <List
+              onItemClick={(e) => {
+                if (e.detail.item.dataset.key === "logout") {
+                  handleLogoutClick();
+                }
+              }}
+            >
+              <ListItemStandard data-key="logout" icon="log">
+                Logout
+              </ListItemStandard>
+            </List>
+          </ResponsivePopover>
+        )}
+
+        {isReady && isLogoutConfirmOpen && (
+          <ConfirmDialog
+            isOpen={isLogoutConfirmOpen}
+            title="Confirm Logout"
+            message="Are you sure you want to log out of the Meeting Recorder Platform?"
+            confirmText="Log Out"
+            onConfirm={handleConfirmLogout}
+            onCancel={() => setLogoutConfirmOpen(false)}
+          />
+        )}
 
         <div className="flex h-[44px] items-end gap-6 sm:gap-9 px-4 sm:px-11 overflow-x-auto no-scrollbar">
           {navItems.map((item) => {

@@ -171,6 +171,7 @@ export default function MeetingsPage() {
             platform: m.platform,
             status: m.status,
             scheduledStart: m.scheduledStart,
+            scheduledEnd: m.scheduledEnd,
             joinUrl: m.joinUrl,
             clientId: m.clientId?._id ?? m.clientId,
             botDisplayName: m.botDisplayName ?? "Meeting Recorder",
@@ -269,17 +270,46 @@ export default function MeetingsPage() {
     },
     {
       key: "scheduledStart",
-      title: "Schedule",
-      width: "15%",
+      title: "Scheduled Start",
+      width: "12%",
       sortable: true,
       render: (row) => (
         <div className="flex flex-col">
-          <span>{new Date(row.scheduledStart).toLocaleDateString()}</span>
+          <span>
+            {row.scheduledStart
+              ? new Date(row.scheduledStart).toLocaleDateString()
+              : ""}
+          </span>
           <span className="text-[12px] text-slate-500">
-            {new Date(row.scheduledStart).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
+            {row.scheduledStart
+              ? new Date(row.scheduledStart).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : ""}
+          </span>
+        </div>
+      ),
+    },
+    {
+      key: "scheduledEnd",
+      title: "Scheduled End",
+      width: "12%",
+      sortable: true,
+      render: (row) => (
+        <div className="flex flex-col">
+          <span>
+            {row.scheduledEnd
+              ? new Date(row.scheduledEnd).toLocaleDateString()
+              : ""}
+          </span>
+          <span className="text-[12px] text-slate-500">
+            {row.scheduledEnd
+              ? new Date(row.scheduledEnd).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : ""}
           </span>
         </div>
       ),

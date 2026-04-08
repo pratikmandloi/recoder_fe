@@ -58,6 +58,11 @@ type CommonTableProps<T> = {
   pageSize?: number;
   totalCount?: number;
   onPageChange?: (page: number) => void;
+
+  expandable?: {
+    expandedRowRender: (record: T, index: number) => React.ReactNode;
+    rowExpandable?: (record: T) => boolean;
+  };
 };
 
 function cn(...classes: Array<string | false | null | undefined>) {
@@ -91,11 +96,19 @@ export default function CommonTable<T>({
   pageSize = 10,
   totalCount = 0,
   onPageChange,
+  expandable,
 }: CommonTableProps<T>) {
   const hasSelection = !!onToggleRow;
   const allSelected =
     data.length > 0 &&
     data.every((row, index) => selectedRowKeys.includes(rowKey(row, index)));
+
+  const [expandedKeys, setExpandedKeys] = React.useState<string[]>([]);
+  const toggleRowExpanded = (key: string) => {
+    setExpandedKeys((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key],
+    );
+  };
 
   return (
     <div
@@ -164,8 +177,11 @@ export default function CommonTable<T>({
         >
           <thead className="sticky top-0 z-10 bg-[#eef2f5]">
             <tr>
+              {expandable && (
+                <th className="sticky top-0 border-b border-[#cfd6dd] bg-[#eef2f5] px-3 w-[40px] text-center" />
+              )}
               {hasSelection && (
-                <th className="sticky top-0 border-b border-r border-[#cfd6dd] bg-[#eef2f5] px-3 py-2 text-left">
+                <th className="sticky top-0 border-b border-r border-[#cfd6dd] bg-[#eef2f5] px-3 py-2 text-left w-[40px]">
                   <input
                     type="checkbox"
                     checked={allSelected}
@@ -222,6 +238,7 @@ export default function CommonTable<T>({
                   key={`skeleton-${i}`}
                   columns={columns}
                   hasSelection={hasSelection}
+                  hasExpandable={!!expandable}
                 />
               ))
             ) : data.length === 0 ? (
@@ -239,53 +256,89 @@ export default function CommonTable<T>({
                 const checked = selectedRowKeys.includes(key);
 
                 return (
-                  <tr
-                    key={key}
-                    className={cn(
-                      "bg-white hover:bg-[#f8fbff]",
-                      rowClassName?.(row, rowIndex),
-                    )}
-                  >
-                    {hasSelection && (
-                      <td className="border-b border-r border-[#d8dee5] px-3 py-2 align-middle">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={(e) => onToggleRow?.(key, e.target.checked)}
-                          className="h-[18px] w-[18px] rounded-[4px] border border-[#7b8a99] accent-[#0a6ed1]"
-                        />
-                      </td>
-                    )}
-
-                    {columns.map((column) => (
-                      <td
-                        key={column.key}
-                        className={cn(
-                          "border-b border-r border-[#d8dee5] px-3 py-2 text-[14px] text-[#1f2937] align-middle",
-                          !column.align || column.align === "left"
-                            ? "text-left"
-                            : "",
-                          column.align === "center" ? "text-center" : "",
-                          column.align === "right" ? "text-right" : "",
-                          column.cellClassName,
-                        )}
-                        style={{
-                          width: column.width,
-                          minWidth: column.minWidth,
-                        }}
-                      >
-                        <div
-                          className={cn(
-                            "flex",
-                            column.align === "center" && "justify-center",
-                            column.align === "right" && "justify-end",
+                  <React.Fragment key={key}>
+                    <tr
+                      className={cn(
+                        "bg-white hover:bg-[#f8fbff] transition-colors",
+                        rowClassName?.(row, rowIndex),
+                      )}
+                    >
+                      {expandable && (
+                        <td className="border-b border-[#d8dee5] px-2 py-2 align-middle text-center">
+                          {(!expandable.rowExpandable ||
+                            expandable.rowExpandable(row)) && (
+                            <button
+                              type="button"
+                              onClick={() => toggleRowExpanded(key)}
+                              className="inline-flex items-center justify-center h-[24px] w-[24px] rounded hover:bg-slate-100 text-slate-500"
+                            >
+                              <ChevronRightIcon
+                                className={cn(
+                                  "h-4 w-4 transition-transform",
+                                  expandedKeys.includes(key) && "rotate-90",
+                                )}
+                              />
+                            </button>
                           )}
+                        </td>
+                      )}
+
+                      {hasSelection && (
+                        <td className="border-b border-r border-[#d8dee5] px-3 py-2 align-middle">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) =>
+                              onToggleRow?.(key, e.target.checked)
+                            }
+                            className="h-[18px] w-[18px] rounded-[4px] border border-[#7b8a99] accent-[#0a6ed1]"
+                          />
+                        </td>
+                      )}
+
+                      {columns.map((column) => (
+                        <td
+                          key={column.key}
+                          className={cn(
+                            "border-b border-[#d8dee5] px-3 py-2 text-[14px] text-[#1f2937] align-middle",
+                            !column.align || column.align === "left"
+                              ? "text-left"
+                              : "",
+                            column.align === "center" ? "text-center" : "",
+                            column.align === "right" ? "text-right" : "",
+                            column.cellClassName,
+                          )}
+                          style={{
+                            width: column.width,
+                            minWidth: column.minWidth,
+                          }}
                         >
-                          {column.render(row, rowIndex)}
-                        </div>
-                      </td>
-                    ))}
-                  </tr>
+                          <div
+                            className={cn(
+                              "flex",
+                              column.align === "center" && "justify-center",
+                              column.align === "right" && "justify-end",
+                            )}
+                          >
+                            {column.render(row, rowIndex)}
+                          </div>
+                        </td>
+                      ))}
+                    </tr>
+
+                    {expandable && expandedKeys.includes(key) && (
+                      <tr className="bg-[#fbfcff]">
+                        <td
+                          colSpan={columns.length + (hasSelection ? 1 : 0) + 1}
+                          className="border-b border-[#d8dee5] p-0"
+                        >
+                          <div className="overflow-hidden border-2 border-[#0a6ed1] bg-[#fdfdff] p-4 m-2 shadow-inner rounded-xl">
+                            {expandable.expandedRowRender(row, rowIndex)}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
                 );
               })
             )}
@@ -338,12 +391,19 @@ export default function CommonTable<T>({
 function SkeletonRow({
   columns,
   hasSelection,
+  hasExpandable,
 }: {
   columns: CommonTableColumn<any>[];
   hasSelection: boolean;
+  hasExpandable?: boolean;
 }) {
   return (
     <tr className="animate-pulse">
+      {hasExpandable && (
+        <td className="border-b border-r border-[#d8dee5] px-3 py-4 w-[40px]">
+          <div className="h-4 w-4 rounded bg-slate-200" />
+        </td>
+      )}
       {hasSelection && (
         <td className="border-b border-r border-[#d8dee5] px-3 py-2">
           <div className="h-4 w-4 rounded bg-slate-200" />
@@ -376,11 +436,11 @@ function ChevronLeftIcon() {
   );
 }
 
-function ChevronRightIcon() {
+function ChevronRightIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-4 w-4"
+      className={cn("h-4 w-4", className)}
       fill="none"
       stroke="currentColor"
       strokeWidth="2.5"
