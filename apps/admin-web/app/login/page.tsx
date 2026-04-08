@@ -1,25 +1,69 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CheckBox } from "@ui5/webcomponents-react/CheckBox";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "../../lib/api";
+import { FullScreenLoader } from "../../components/common/CommonLoader";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
+  useEffect(() => {
+    const savedEmail = localStorage.getItem("mrp_saved_email");
+    if (savedEmail) {
+      setEmail(savedEmail);
+      setKeepSignedIn(true);
+    }
+  }, []);
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    if (!email.trim()) {
+      return setError("Please enter your email or username.");
+    }
+    if (email.includes("@") && !/\S+@\S+\.\S+/.test(email)) {
+      return setError("Please enter a valid email address.");
+    }
+    if (!password.trim()) {
+      return setError("Please enter your password.");
+    }
+    // if (password.length < 8) {
+    //   return setError("Password must be at least 8 characters long.");
+    // }
+    // if (!/(?=.*[A-Z])/.test(password)) {
+    //   return setError("Password must contain at least one uppercase letter.");
+    // }
+    // if (!/(?=.*[a-z])/.test(password)) {
+    //   return setError("Password must contain at least one lowercase letter.");
+    // }
+    // if (!/(?=.*\d)/.test(password)) {
+    //   return setError("Password must contain at least one number.");
+    // }
+    // if (!/(?=.*[!@#$%^&*])/.test(password)) {
+    //   return setError(
+    //     "Password must contain at least one special character (!@#$%^&*).",
+    //   );
+    // }
+
     setLoading(true);
 
     try {
+      if (keepSignedIn) {
+        localStorage.setItem("mrp_saved_email", email);
+      } else {
+        localStorage.removeItem("mrp_saved_email");
+      }
+
       const response = await apiFetch("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password }),
@@ -87,7 +131,7 @@ export default function LoginPage() {
               </label>
               <div className="relative">
                 <input
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
@@ -95,8 +139,9 @@ export default function LoginPage() {
                 />
                 <button
                   type="button"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#73859a]"
-                  aria-label="Show password"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#73859a] hover:text-[#3b5168] transition-colors"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -104,10 +149,23 @@ export default function LoginPage() {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                     className="h-5 w-5"
                   >
-                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
-                    <circle cx="12" cy="12" r="3" />
+                    {showPassword ? (
+                      <>
+                        <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                        <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                        <line x1="2" x2="22" y1="2" y2="22" />
+                      </>
+                    ) : (
+                      <>
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </>
+                    )}
                   </svg>
                 </button>
               </div>
@@ -132,13 +190,14 @@ export default function LoginPage() {
         <div className="flex items-center justify-end bg-[#f1f2f3] px-8 py-5">
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !email.trim() || !password.trim()}
             className="h-[40px] rounded-[8px] bg-[#0a6ed1] px-5 text-[16px] font-[700] text-white shadow-[0_1px_4px_rgba(10,110,209,0.35)] transition hover:brightness-105 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {loading ? "Signing in..." : "Continue"}
           </button>
         </div>
       </form>
+      <FullScreenLoader isOpen={loading} text="Signing in to your account..." />
     </main>
   );
 }

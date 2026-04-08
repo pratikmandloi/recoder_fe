@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { ThemeProvider } from "@ui5/webcomponents-react/ThemeProvider";
+import { GlobalSplashLoader } from "@/components/common/GlobalSplashLoader";
 
 import { Outfit } from "next/font/google";
 
@@ -23,6 +24,7 @@ export default function RootLayout({
     <html lang="en" className={outfit.variable}>
       <body className="antialiased" suppressHydrationWarning>
         <ThemeProvider>
+          <GlobalSplashLoader />
           <div className="flex min-h-screen flex-col">
             <div className="flex-1"> {children}</div>
           </div>

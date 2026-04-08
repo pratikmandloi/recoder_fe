@@ -376,7 +376,7 @@ export default function RecordingsPage() {
           >
             <OpenIcon />
           </button>
-          <button
+          {/* <button
             onClick={(e) => {
               e.stopPropagation();
               console.log("Downloading group...", row.id);
@@ -385,7 +385,7 @@ export default function RecordingsPage() {
             title="Download All"
           >
             <DownloadIcon />
-          </button>
+          </button> */}
         </div>
       ),
     },

@@ -2,12 +2,32 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { FullScreenLoader } from "../../components/common/CommonLoader";
+import { useRouter } from "next/navigation";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const handleContinue = () => {
-    console.log("Forgot password email:", email);
+    setError("");
+
+    if (!email.trim()) {
+      return setError("Please enter your email or username.");
+    }
+    if (email.includes("@") && !/\S+@\S+\.\S+/.test(email)) {
+      return setError("Please enter a valid email address.");
+    }
+
+    setLoading(true);
+    // Mimic API call
+    setTimeout(() => {
+      setLoading(false);
+      // Navigate to OTP page
+      router.push("/verify-otp");
+    }, 1500);
   };
 
   return (
@@ -25,6 +45,11 @@ export default function ForgotPasswordPage() {
             <p className="mt-1 text-[16px] font-[500] text-[#2d3a49]">
               User Profile
             </p>
+            {error && (
+              <div className="mt-4 rounded-[6px] bg-red-50 p-3 text-[14px] font-[600] text-red-600 border border-red-100">
+                {error}
+              </div>
+            )}
           </div>
 
           <div className="mt-12 max-w-[430px]">
@@ -40,6 +65,7 @@ export default function ForgotPasswordPage() {
 
               <input
                 type="text"
+                autoFocus
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="h-[32px] w-full rounded-[6px] border-0 border-b-2 border-b-[#3b5168] bg-[#f1f2f4] px-3 text-[15px] font-[600] text-[#4d6178] outline-none placeholder:text-[#6f8297]"
@@ -65,12 +91,17 @@ export default function ForgotPasswordPage() {
           <button
             type="button"
             onClick={handleContinue}
-            className="inline-flex h-[40px] items-center justify-center rounded-[8px] bg-[#0a6ed1] px-5 text-[16px] font-[700] text-white shadow-[0_1px_4px_rgba(10,110,209,0.35)] transition hover:brightness-105"
+            disabled={loading || !email.trim()}
+            className="inline-flex h-[40px] items-center justify-center rounded-[8px] bg-[#0a6ed1] px-5 text-[16px] font-[700] text-white shadow-[0_1px_4px_rgba(10,110,209,0.35)] transition hover:brightness-105 disabled:opacity-70 disabled:cursor-not-allowed"
           >
-            Continue
+            {loading ? "Please wait..." : "Continue"}
           </button>
         </div>
       </section>
+      <FullScreenLoader
+        isOpen={loading}
+        text="Sending password reset link..."
+      />
     </main>
   );
 }
