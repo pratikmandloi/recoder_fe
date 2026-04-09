@@ -58,7 +58,7 @@ const MOCK_RECORDINGS: Recording[] = [
     createdAt: "2025-04-01 11:30:00",
   },
   {
-    _id: "2",
+    _id: "3",
     companyName: "Acme Corp",
     meetingTitle: "Product Sync",
     storageKey: "recording_20240401_1130.mp4",
@@ -68,7 +68,7 @@ const MOCK_RECORDINGS: Recording[] = [
     createdAt: "2025-04-01 11:30:00",
   },
   {
-    _id: "2",
+    _id: "4",
     companyName: "Acme Corp",
     meetingTitle: "Product Sync",
     storageKey: "recording_20240401_1130.mp4",
@@ -78,7 +78,7 @@ const MOCK_RECORDINGS: Recording[] = [
     createdAt: "2025-04-01 11:30:00",
   },
   {
-    _id: "2",
+    _id: "15",
     companyName: "Acme Corp",
     meetingTitle: "Product Sync",
     storageKey: "recording_20240401_1130.mp4",
@@ -88,7 +88,7 @@ const MOCK_RECORDINGS: Recording[] = [
     createdAt: "2025-04-01 11:30:00",
   },
   {
-    _id: "2",
+    _id: "16",
     companyName: "Acme Corp",
     meetingTitle: "Product Sync",
     storageKey: "recording_20240401_1130.mp4",
@@ -98,7 +98,7 @@ const MOCK_RECORDINGS: Recording[] = [
     createdAt: "2025-04-01 11:30:00",
   },
   {
-    _id: "2",
+    _id: "17",
     companyName: "Acme Corp",
     meetingTitle: "Product Sync",
     storageKey: "recording_20240401_1130.mp4",
@@ -108,7 +108,7 @@ const MOCK_RECORDINGS: Recording[] = [
     createdAt: "2025-04-01 11:30:00",
   },
   {
-    _id: "2",
+    _id: "18",
     companyName: "Acme Corp",
     meetingTitle: "Product Sync",
     storageKey: "recording_20240401_1130.mp4",
@@ -118,7 +118,7 @@ const MOCK_RECORDINGS: Recording[] = [
     createdAt: "2024-04-01 11:30:00",
   },
   {
-    _id: "2",
+    _id: "19",
     companyName: "Acme Corp",
     meetingTitle: "Product Sync",
     storageKey: "recording_20240401_1130.mp4",
@@ -128,7 +128,7 @@ const MOCK_RECORDINGS: Recording[] = [
     createdAt: "2025-04-01 11:30:00",
   },
   {
-    _id: "2",
+    _id: "20",
     companyName: "Acme Corp",
     meetingTitle: "Product Sync",
     storageKey: "recording_20240401_1130.mp4",
@@ -231,6 +231,30 @@ export default function RecordingsPage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const pageSize = 10;
+
+  // Track downloaded recordings (Frontend Only)
+  const [downloadedIds, setDownloadedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("mrp_downloaded_recordings");
+    if (saved) {
+      try {
+        setDownloadedIds(JSON.parse(saved));
+      } catch (e) {
+        console.error("Failed to parse downloaded recordings", e);
+      }
+    }
+  }, []);
+
+  const handleDownload = (id: string, url: string, storageKey: string) => {
+    // If it's a real download, you might want to trigger it here
+    // For now, we just mark it as downloaded
+    if (!downloadedIds.includes(id)) {
+      const newIds = [...downloadedIds, id];
+      setDownloadedIds(newIds);
+      localStorage.setItem("mrp_downloaded_recordings", JSON.stringify(newIds));
+    }
+  };
 
   useEffect(() => {
     const fetchRecordings = async () => {
@@ -487,22 +511,28 @@ export default function RecordingsPage() {
                             </a>
                             <button
                               onClick={() =>
-                                console.log("Downloading...", rec.storageKey)
+                                handleDownload(
+                                  rec._id,
+                                  rec.publicOrSignedUrl,
+                                  rec.storageKey,
+                                )
                               }
                               className="text-[#0a6ed1] hover:text-blue-800"
                               title="Download"
                             >
                               <DownloadIcon />
                             </button>
-                            <button
-                              onClick={() =>
-                                handleDelete(rec._id, rec.meetingTitle)
-                              }
-                              className="text-red-500 hover:text-red-700"
-                              title="Delete"
-                            >
-                              <DeleteIcon />
-                            </button>
+                            {downloadedIds.includes(rec._id) && (
+                              <button
+                                onClick={() =>
+                                  handleDelete(rec._id, rec.meetingTitle)
+                                }
+                                className="text-red-500 hover:text-red-700"
+                                title="Delete"
+                              >
+                                <DeleteIcon />
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
