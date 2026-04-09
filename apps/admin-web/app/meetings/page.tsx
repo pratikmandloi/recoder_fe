@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { PageShell } from "../../components/PageShell";
 import { MeetingForm } from "../../components/MeetingForm";
-import { apiFetch } from "../../lib/api";
+import { getMeetings } from "../../lib/api";
 import CommonTable, {
   CommonTableColumn,
 } from "../../components/common/CommonTable";
@@ -162,8 +162,10 @@ export default function MeetingsPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   useEffect(() => {
-    apiFetch("/meetings")
-      .then((payload) => {
+    const fetchMeetings = async () => {
+      setLoading(true);
+      try {
+        const payload = await getMeetings();
         if (payload.data && payload.data.length > 0) {
           const apiData = payload.data.map((m: any) => ({
             _id: m._id,
@@ -179,8 +181,14 @@ export default function MeetingsPage() {
           }));
           setMeetings((prev) => [...apiData, ...prev.slice(0, 5)]); // Combine for demo
         }
-      })
-      .catch(console.error);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMeetings();
   }, []);
 
   const [loading, setLoading] = useState(true);

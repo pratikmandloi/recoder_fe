@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PageShell } from "../../components/PageShell";
-import { apiFetch } from "../../lib/api";
+import { getJobs, getJobLogs } from "../../lib/api";
 import CommonTable, {
   CommonTableColumn,
 } from "../../components/common/CommonTable";
@@ -96,20 +96,33 @@ export default function JobsPage() {
   const [isLogsModalOpen, setIsLogsModalOpen] = useState(false);
 
   useEffect(() => {
-    apiFetch("/jobs")
-      .then((payload) => {
+    const fetchJobs = async () => {
+      setLoading(true);
+      try {
+        const payload = await getJobs();
         if (payload.data && payload.data.length > 0) {
           setJobs((prev) => [...payload.data, ...prev.slice(0, 5)]);
         }
-      })
-      .catch(console.error);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchJobs();
   }, []);
 
   useEffect(() => {
     if (!selectedJob) return;
-    apiFetch(`/logs/${selectedJob}`)
-      .then((payload) => setEvents(payload.data))
-      .catch(console.error);
+    const fetchLogs = async () => {
+      try {
+        const payload = await getJobLogs(selectedJob);
+        setEvents(payload.data);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchLogs();
   }, [selectedJob]);
 
   const [loading, setLoading] = useState(true);

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CheckBox } from "@ui5/webcomponents-react/CheckBox";
 import { useRouter } from "next/navigation";
-import { apiFetch } from "../../lib/api";
+import { loginUser } from "../../lib/api";
 import { FullScreenLoader } from "../../components/common/CommonLoader";
 
 export default function LoginPage() {
@@ -37,23 +37,23 @@ export default function LoginPage() {
     if (!password.trim()) {
       return setError("Please enter your password.");
     }
-    // if (password.length < 8) {
-    //   return setError("Password must be at least 8 characters long.");
-    // }
-    // if (!/(?=.*[A-Z])/.test(password)) {
-    //   return setError("Password must contain at least one uppercase letter.");
-    // }
-    // if (!/(?=.*[a-z])/.test(password)) {
-    //   return setError("Password must contain at least one lowercase letter.");
-    // }
-    // if (!/(?=.*\d)/.test(password)) {
-    //   return setError("Password must contain at least one number.");
-    // }
-    // if (!/(?=.*[!@#$%^&*])/.test(password)) {
-    //   return setError(
-    //     "Password must contain at least one special character (!@#$%^&*).",
-    //   );
-    // }
+    if (password.length < 8) {
+      return setError("Password must be at least 8 characters long.");
+    }
+    if (!/(?=.*[A-Z])/.test(password)) {
+      return setError("Password must contain at least one uppercase letter.");
+    }
+    if (!/(?=.*[a-z])/.test(password)) {
+      return setError("Password must contain at least one lowercase letter.");
+    }
+    if (!/(?=.*\d)/.test(password)) {
+      return setError("Password must contain at least one number.");
+    }
+    if (!/(?=.*[!@#$%^&*])/.test(password)) {
+      return setError(
+        "Password must contain at least one special character (!@#$%^&*).",
+      );
+    }
 
     setLoading(true);
 
@@ -64,10 +64,7 @@ export default function LoginPage() {
         localStorage.removeItem("mrp_saved_email");
       }
 
-      const response = await apiFetch("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      });
+      const response = await loginUser({ email, password });
 
       const token = response.data.token;
       // Set cookie (valid for 7 days if keepSignedIn is true, or session otherwise)
@@ -171,15 +168,16 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-4 pt-1">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-1">
               <CheckBox
                 text="Keep me signed in"
                 checked={keepSignedIn}
                 onChange={(e) => setKeepSignedIn(e.target.checked)}
+                className="w-full sm:w-auto"
               />
               <Link
                 href="/forgotPassword"
-                className="text-[15px] font-[700] text-[#0a6ed1]"
+                className="text-[15px] font-[700] text-[#0a6ed1] w-full sm:w-auto text-center sm:text-right"
               >
                 Forgot password?
               </Link>
@@ -187,11 +185,11 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-end bg-[#f1f2f3] px-8 py-5">
+        <div className="flex items-center justify-center sm:justify-end bg-[#f1f2f3] px-8 py-5">
           <button
             type="submit"
             disabled={loading || !email.trim() || !password.trim()}
-            className="h-[40px] rounded-[8px] bg-[#0a6ed1] px-5 text-[16px] font-[700] text-white shadow-[0_1px_4px_rgba(10,110,209,0.35)] transition hover:brightness-105 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="h-[40px] w-full sm:w-auto rounded-[8px] bg-[#0a6ed1] px-5 text-[16px] font-[700] text-white shadow-[0_1px_4px_rgba(10,110,209,0.35)] transition hover:brightness-105 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {loading ? "Signing in..." : "Continue"}
           </button>

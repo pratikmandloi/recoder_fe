@@ -219,6 +219,8 @@ const MOCK_RECORDINGS: Recording[] = [
   },
 ];
 
+import { getRecordings } from "../../lib/api";
+
 export default function RecordingsPage() {
   const [recordings, setRecordings] = useState<Recording[]>(MOCK_RECORDINGS);
   const [searchValue, setSearchValue] = useState("");
@@ -231,10 +233,21 @@ export default function RecordingsPage() {
   const pageSize = 10;
 
   useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => setLoading(false), 800);
-    return () => clearTimeout(timer);
-  }, [page, searchValue, sortKey, sortOrder]);
+    const fetchRecordings = async () => {
+      setLoading(true);
+      try {
+        const payload = await getRecordings();
+        if (payload.data) {
+          setRecordings(payload.data);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchRecordings();
+  }, []);
 
   // Delete Confirmation State
   const [deleteConfirmInfo, setDeleteConfirmInfo] = useState<{

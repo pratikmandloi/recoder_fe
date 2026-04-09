@@ -13,6 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { ConfirmDialog } from "./common/ConfirmDialog";
+import { logoutUser } from "../lib/api";
 
 import "@ui5/webcomponents-icons/dist/menu2.js";
 import "@ui5/webcomponents-icons/dist/navigation-left-arrow.js";
@@ -52,7 +53,7 @@ export default function AppHeader() {
   };
 
   const handleConfirmLogout = () => {
-    window.location.href = "/login";
+    logoutUser();
   };
   useEffect(() => {
     setIsReady(true);

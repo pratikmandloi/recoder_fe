@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiFetch } from "../lib/api";
+import { getClients, createMeeting } from "../lib/api";
 import {
   Input,
   Select,
@@ -33,23 +33,24 @@ export const MeetingForm = ({ onCancel }: { onCancel?: () => void }) => {
   const [clients, setClients] = useState<any[]>([]);
 
   useEffect(() => {
-    apiFetch("/clients")
-      .then((payload) => {
+    const fetchClients = async () => {
+      try {
+        const payload = await getClients();
         setClients(payload.data);
         if (payload.data[0]?._id) {
           setForm((current) => ({ ...current, clientId: payload.data[0]._id }));
         }
-      })
-      .catch(console.error);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchClients();
   }, []);
 
   const handleSubmit = async (event?: any) => {
     if (event) event.preventDefault();
     try {
-      await apiFetch("/meetings", {
-        method: "POST",
-        body: JSON.stringify(form),
-      });
+      await createMeeting(form);
       setMessage("Meeting and recording job created.");
       setForm((current) => ({ ...initialState, clientId: current.clientId }));
       if (onCancel) {
